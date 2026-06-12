@@ -30,14 +30,7 @@ const profileData* = Profile(
   description: "ここに自己紹介文"
 )
 
-const experienceData* = @[
-  Experience(
-    period: "2023.04 - 現在",
-    role: "学生",
-    company: "香川高等専門学校高松キャンパス",
-    description: "入学しました。"
-  )
-]
+
 
 const activityData* = @[
   ActivityGroup(

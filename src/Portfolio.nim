@@ -2,7 +2,6 @@ include karax/prelude
 import data/models
 import data/content
 import components/profile
-import components/experience
 import components/activities
 import components/carousel
 import dom
@@ -14,14 +13,13 @@ proc renderHeader(): VNode =
 
 proc renderFooter(): VNode =
   result = buildHtml(footer(class="footer")):
-    p: text "© 2024 My Portfolio"
+    p: text "© 2026 Takabatake Riku"
 
 proc createDOM(): VNode =
   result = buildHtml(tdiv(class="app-container")):
     renderHeader()
     main(class="main-content"):
       renderProfile(profileData)
-      renderExperience(experienceData)
       renderActivities(activityData)
     renderFooter()
 
