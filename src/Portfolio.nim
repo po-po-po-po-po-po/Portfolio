@@ -24,4 +24,4 @@ proc createDOM(): VNode =
     renderFooter()
 
 initCarousels(activityData)
-setRenderer createDOM
+setRenderer(createDOM)

@@ -7,12 +7,35 @@ import dom
 
 var carouselStates* = initTable[string, int]()
 var carouselLengths* = initTable[string, int]()
+var currentGroups*: seq[ActivityGroup] = @[]
+var timerId: Interval
+var isTimerStarted = false
+
+proc tickCarousel() =
+  for g in currentGroups:
+    for item in g.items:
+      let id = item.id
+      let length = item.media.len
+      if length > 1:
+        let curr = carouselStates.getOrDefault(id, 0)
+        let m = item.media[curr]
+        let isVideo = m.url.endsWith(".mp4") or m.url.endsWith(".webm")
+        if not isVideo:
+          carouselStates[id] = (curr + 1) mod length
+  redraw()
+
+proc resetTimer() =
+  if isTimerStarted:
+    window.clearInterval(timerId)
+  timerId = window.setInterval(tickCarousel, 5000)
+  isTimerStarted = true
 
 proc nextSlide*(id: string) =
   let length = carouselLengths.getOrDefault(id, 1)
   if length > 0:
     let curr = carouselStates.getOrDefault(id, 0)
     carouselStates[id] = (curr + 1) mod length
+    resetTimer()
     redraw()
 
 proc prevSlide*(id: string) =
@@ -20,33 +43,22 @@ proc prevSlide*(id: string) =
   if length > 0:
     let curr = carouselStates.getOrDefault(id, 0)
     carouselStates[id] = (curr - 1 + length) mod length
+    resetTimer()
     redraw()
 
 proc setSlide*(id: string, index: int) =
   carouselStates[id] = index
+  resetTimer()
   redraw()
 
-var isTimerStarted = false
 proc initCarousels*(groups: seq[ActivityGroup]) =
+  currentGroups = groups
   for g in groups:
     for item in g.items:
       carouselLengths[item.id] = item.media.len
   
   if not isTimerStarted:
-    isTimerStarted = true
-    discard window.setInterval(proc() =
-      for g in groups:
-        for item in g.items:
-          let id = item.id
-          let length = item.media.len
-          if length > 1:
-            let curr = carouselStates.getOrDefault(id, 0)
-            let m = item.media[curr]
-            let isVideo = m.url.endsWith(".mp4") or m.url.endsWith(".webm")
-            if not isVideo:
-              carouselStates[id] = (curr + 1) mod length
-      redraw()
-    , 5000)
+    resetTimer()
 
 proc renderCarousel*(item: ActivityItem): VNode =
   let id = item.id
