@@ -9,7 +9,7 @@ import dom
 proc renderHeader(): VNode =
   result = buildHtml(header(class="header")):
     tdiv(class="header-container"):
-      h1(class="logo"): text "My Portfolio"
+      h1(class="logo"): text "Takabatake Riku"
 
 proc renderFooter(): VNode =
   result = buildHtml(footer(class="footer")):
